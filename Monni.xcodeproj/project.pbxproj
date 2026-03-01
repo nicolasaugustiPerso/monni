@@ -1,0 +1,504 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0523454A3D4FBF0414FB3507 /* SeedService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61753E658525BCF9DEBD897E /* SeedService.swift */; };
+		0D9102D28AF3CC483D5B6235 /* InsightsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9412EFEB4C01C66125A0A3AD /* InsightsViewModel.swift */; };
+		0EA1F21FB54E79D8331D5033 /* InsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63108B967D7F0EE2550845B2 /* InsightsView.swift */; };
+		1747A0A5291222105CD0DDF5 /* CategoryPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5710E03BDA215911637A6257 /* CategoryPill.swift */; };
+		278FD138CAD1B10A789B01A6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F0DF0583886B1F90D8A3C61 /* SettingsView.swift */; };
+		282B41F5C5987E66F416BC21 /* Date+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5521117EDE1252FE45167B3 /* Date+Extensions.swift */; };
+		2B84C697D00A6CE35C41D203 /* AnalyticsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 639E772099C7792D5877C8E8 /* AnalyticsService.swift */; };
+		3C2F3987B602D41AEFB553EB /* MonniBranding.swift in Sources */ = {isa = PBXBuildFile; fileRef = A76D48A1A00B739F923D7BE3 /* MonniBranding.swift */; };
+		40D020BA5286B27548C46548 /* String+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5C92725758146FEE9DD492 /* String+Extensions.swift */; };
+		4949571C7D1F3BE486568CD8 /* RecurringService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C993D3E141D69FA18C305C47 /* RecurringService.swift */; };
+		531A780BBD56AB063D255975 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CB7DC212CB19692DB5D689D5 /* Assets.xcassets */; };
+		59880720607388AECD63F9ED /* AddTransactionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE8E8F8E793E02382BF1A2AE /* AddTransactionView.swift */; };
+		77471A766DC2105705A6F073 /* Formatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 394ECD59876A4AEC8A8255EC /* Formatters.swift */; };
+		77A0E476FAAD2970E376BBC3 /* AddTransactionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAC232D09129BA61BCF9B0E6 /* AddTransactionViewModel.swift */; };
+		7D87A10BBC8F8D9902AA739F /* TransactionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D82121E6391F278DA8B5069 /* TransactionService.swift */; };
+		9374D4E1ED802DE5FB63F6A8 /* ExpenseTransaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FD5A612AA7A9601D89F50BA /* ExpenseTransaction.swift */; };
+		99A6EBF7FDA8FA30C0092057 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92F766734BBB1DAD7EFB77E7 /* HomeViewModel.swift */; };
+		ACE6A628DE69259D1E96BCD7 /* RecurringTransaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A51620702B4A02444714CFF /* RecurringTransaction.swift */; };
+		B176F8D6EBD9F570BC97E208 /* Color+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C40E910174ACF6C293806B0 /* Color+Hex.swift */; };
+		BDF578E7510305967757A2A2 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDC3A6F71165EA65DB56244A /* HomeView.swift */; };
+		C65F0B9B9792166E8B4070A7 /* TransactionRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAF87CB5E315E30B3222EADA /* TransactionRowView.swift */; };
+		C670CDD01AA13D9B595B18B3 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF73F43A1625DD341F045A9A /* RootTabView.swift */; };
+		CC6D82592F327A317884E633 /* MonniApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8FF63D2F4306647E7CC32A0 /* MonniApp.swift */; };
+		D57383B7A189F84B5CBBCA4B /* CategoryIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 511A15D46B612C2A9ECA7CB2 /* CategoryIconView.swift */; };
+		DB90C7ECAAD2C65FBF011A6B /* MonthSwitcherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E5E8FF81812C5A96B166A20 /* MonthSwitcherView.swift */; };
+		E04787DE28C097B658523B50 /* Category.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CAF2DE5B7A0EB22AA84F7FE /* Category.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0A5C92725758146FEE9DD492 /* String+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Extensions.swift"; sourceTree = "<group>"; };
+		0FD5A612AA7A9601D89F50BA /* ExpenseTransaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseTransaction.swift; sourceTree = "<group>"; };
+		2A51620702B4A02444714CFF /* RecurringTransaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecurringTransaction.swift; sourceTree = "<group>"; };
+		2CAF2DE5B7A0EB22AA84F7FE /* Category.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Category.swift; sourceTree = "<group>"; };
+		394ECD59876A4AEC8A8255EC /* Formatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatters.swift; sourceTree = "<group>"; };
+		4E5E8FF81812C5A96B166A20 /* MonthSwitcherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthSwitcherView.swift; sourceTree = "<group>"; };
+		511A15D46B612C2A9ECA7CB2 /* CategoryIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryIconView.swift; sourceTree = "<group>"; };
+		5710E03BDA215911637A6257 /* CategoryPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryPill.swift; sourceTree = "<group>"; };
+		5D82121E6391F278DA8B5069 /* TransactionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionService.swift; sourceTree = "<group>"; };
+		61753E658525BCF9DEBD897E /* SeedService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedService.swift; sourceTree = "<group>"; };
+		63108B967D7F0EE2550845B2 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
+		639E772099C7792D5877C8E8 /* AnalyticsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsService.swift; sourceTree = "<group>"; };
+		6F0DF0583886B1F90D8A3C61 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		92F766734BBB1DAD7EFB77E7 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
+		9412EFEB4C01C66125A0A3AD /* InsightsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsViewModel.swift; sourceTree = "<group>"; };
+		9C40E910174ACF6C293806B0 /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Hex.swift"; sourceTree = "<group>"; };
+		A76D48A1A00B739F923D7BE3 /* MonniBranding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonniBranding.swift; sourceTree = "<group>"; };
+		C8FF63D2F4306647E7CC32A0 /* MonniApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonniApp.swift; sourceTree = "<group>"; };
+		C993D3E141D69FA18C305C47 /* RecurringService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecurringService.swift; sourceTree = "<group>"; };
+		CAC232D09129BA61BCF9B0E6 /* AddTransactionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTransactionViewModel.swift; sourceTree = "<group>"; };
+		CB7DC212CB19692DB5D689D5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DBAB59A288D76283E282E7BD /* Monni.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Monni.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DDC3A6F71165EA65DB56244A /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		E5521117EDE1252FE45167B3 /* Date+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Date+Extensions.swift"; sourceTree = "<group>"; };
+		EAF87CB5E315E30B3222EADA /* TransactionRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionRowView.swift; sourceTree = "<group>"; };
+		EE8E8F8E793E02382BF1A2AE /* AddTransactionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTransactionView.swift; sourceTree = "<group>"; };
+		FF73F43A1625DD341F045A9A /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0EE108B881D4BDB227B493BC = {
+			isa = PBXGroup;
+			children = (
+				DDD726FC355E8B1FA73020AB /* Monni */,
+				A2C33FCFFF9B405A58B764CA /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		2092683058F54EC1AE0F2BE3 /* Common */ = {
+			isa = PBXGroup;
+			children = (
+				511A15D46B612C2A9ECA7CB2 /* CategoryIconView.swift */,
+				5710E03BDA215911637A6257 /* CategoryPill.swift */,
+				9C40E910174ACF6C293806B0 /* Color+Hex.swift */,
+				E5521117EDE1252FE45167B3 /* Date+Extensions.swift */,
+				394ECD59876A4AEC8A8255EC /* Formatters.swift */,
+				A76D48A1A00B739F923D7BE3 /* MonniBranding.swift */,
+				4E5E8FF81812C5A96B166A20 /* MonthSwitcherView.swift */,
+				FF73F43A1625DD341F045A9A /* RootTabView.swift */,
+				0A5C92725758146FEE9DD492 /* String+Extensions.swift */,
+				EAF87CB5E315E30B3222EADA /* TransactionRowView.swift */,
+			);
+			path = Common;
+			sourceTree = "<group>";
+		};
+		36B30456D43AA343CC9C77C2 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				6F0DF0583886B1F90D8A3C61 /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		706C69C2771ECF882B5B892F /* Insights */ = {
+			isa = PBXGroup;
+			children = (
+				63108B967D7F0EE2550845B2 /* InsightsView.swift */,
+			);
+			path = Insights;
+			sourceTree = "<group>";
+		};
+		768FDE91B4501C38AE2565F6 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				639E772099C7792D5877C8E8 /* AnalyticsService.swift */,
+				C993D3E141D69FA18C305C47 /* RecurringService.swift */,
+				61753E658525BCF9DEBD897E /* SeedService.swift */,
+				5D82121E6391F278DA8B5069 /* TransactionService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		84F664BCA679AE97A27D973A /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				EE8E8F8E793E02382BF1A2AE /* AddTransactionView.swift */,
+				DDC3A6F71165EA65DB56244A /* HomeView.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		93F248711E21B8176E1AE3A6 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				C8FF63D2F4306647E7CC32A0 /* MonniApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		99A9638688F1412588A8A4BC /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				CAC232D09129BA61BCF9B0E6 /* AddTransactionViewModel.swift */,
+				92F766734BBB1DAD7EFB77E7 /* HomeViewModel.swift */,
+				9412EFEB4C01C66125A0A3AD /* InsightsViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		A2C33FCFFF9B405A58B764CA /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DBAB59A288D76283E282E7BD /* Monni.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B730557B4965A2EE32EA9F72 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				2092683058F54EC1AE0F2BE3 /* Common */,
+				84F664BCA679AE97A27D973A /* Home */,
+				706C69C2771ECF882B5B892F /* Insights */,
+				36B30456D43AA343CC9C77C2 /* Settings */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		DDD726FC355E8B1FA73020AB /* Monni */ = {
+			isa = PBXGroup;
+			children = (
+				CB7DC212CB19692DB5D689D5 /* Assets.xcassets */,
+				93F248711E21B8176E1AE3A6 /* App */,
+				EC38B8B6936BE4AF2ABEC65F /* Models */,
+				768FDE91B4501C38AE2565F6 /* Services */,
+				99A9638688F1412588A8A4BC /* ViewModels */,
+				B730557B4965A2EE32EA9F72 /* Views */,
+			);
+			path = Monni;
+			sourceTree = "<group>";
+		};
+		EC38B8B6936BE4AF2ABEC65F /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				2CAF2DE5B7A0EB22AA84F7FE /* Category.swift */,
+				0FD5A612AA7A9601D89F50BA /* ExpenseTransaction.swift */,
+				2A51620702B4A02444714CFF /* RecurringTransaction.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2A8A21ECEDCE81741371D672 /* Monni */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 16A40A52992E16FD62470B7B /* Build configuration list for PBXNativeTarget "Monni" */;
+			buildPhases = (
+				5AE25EC89C28D660FA50A87A /* Sources */,
+				9B6FE6542152AC1D1452C6CD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Monni;
+			packageProductDependencies = (
+			);
+			productName = Monni;
+			productReference = DBAB59A288D76283E282E7BD /* Monni.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		74372B556A88486B1D27A180 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					2A8A21ECEDCE81741371D672 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 4E11E39A6BBDD1539A253745 /* Build configuration list for PBXProject "Monni" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 0EE108B881D4BDB227B493BC;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2A8A21ECEDCE81741371D672 /* Monni */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9B6FE6542152AC1D1452C6CD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				531A780BBD56AB063D255975 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5AE25EC89C28D660FA50A87A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				59880720607388AECD63F9ED /* AddTransactionView.swift in Sources */,
+				77A0E476FAAD2970E376BBC3 /* AddTransactionViewModel.swift in Sources */,
+				2B84C697D00A6CE35C41D203 /* AnalyticsService.swift in Sources */,
+				E04787DE28C097B658523B50 /* Category.swift in Sources */,
+				D57383B7A189F84B5CBBCA4B /* CategoryIconView.swift in Sources */,
+				1747A0A5291222105CD0DDF5 /* CategoryPill.swift in Sources */,
+				B176F8D6EBD9F570BC97E208 /* Color+Hex.swift in Sources */,
+				282B41F5C5987E66F416BC21 /* Date+Extensions.swift in Sources */,
+				9374D4E1ED802DE5FB63F6A8 /* ExpenseTransaction.swift in Sources */,
+				77471A766DC2105705A6F073 /* Formatters.swift in Sources */,
+				BDF578E7510305967757A2A2 /* HomeView.swift in Sources */,
+				99A6EBF7FDA8FA30C0092057 /* HomeViewModel.swift in Sources */,
+				0EA1F21FB54E79D8331D5033 /* InsightsView.swift in Sources */,
+				0D9102D28AF3CC483D5B6235 /* InsightsViewModel.swift in Sources */,
+				CC6D82592F327A317884E633 /* MonniApp.swift in Sources */,
+				3C2F3987B602D41AEFB553EB /* MonniBranding.swift in Sources */,
+				DB90C7ECAAD2C65FBF011A6B /* MonthSwitcherView.swift in Sources */,
+				4949571C7D1F3BE486568CD8 /* RecurringService.swift in Sources */,
+				ACE6A628DE69259D1E96BCD7 /* RecurringTransaction.swift in Sources */,
+				C670CDD01AA13D9B595B18B3 /* RootTabView.swift in Sources */,
+				0523454A3D4FBF0414FB3507 /* SeedService.swift in Sources */,
+				278FD138CAD1B10A789B01A6 /* SettingsView.swift in Sources */,
+				40D020BA5286B27548C46548 /* String+Extensions.swift in Sources */,
+				C65F0B9B9792166E8B4070A7 /* TransactionRowView.swift in Sources */,
+				7D87A10BBC8F8D9902AA739F /* TransactionService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		3C2BBDA191840B9DDA23F44E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Monni;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nicolasaugusti.monni;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9C2AE39F25B25DC8C9DC2DB1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Monni;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nicolasaugusti.monni;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B272CAD6B5514555810C6E3E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_ASSET_PATHS = "\"Monni/Preview Content\"";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = Monni;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E9F697FD24CCBFD56EB3C4DE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_ASSET_PATHS = "\"Monni/Preview Content\"";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = Monni;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		16A40A52992E16FD62470B7B /* Build configuration list for PBXNativeTarget "Monni" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3C2BBDA191840B9DDA23F44E /* Debug */,
+				9C2AE39F25B25DC8C9DC2DB1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4E11E39A6BBDD1539A253745 /* Build configuration list for PBXProject "Monni" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B272CAD6B5514555810C6E3E /* Debug */,
+				E9F697FD24CCBFD56EB3C4DE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 74372B556A88486B1D27A180 /* Project object */;
+}

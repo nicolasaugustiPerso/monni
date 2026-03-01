@@ -1,0 +1,161 @@
+import SwiftUI
+import SwiftData
+
+struct HomeView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \Category.name) private var categories: [Category]
+
+    @StateObject private var viewModel = HomeViewModel()
+    @State private var editingTransaction: ExpenseTransaction?
+    @State private var showAllCategories = false
+
+    private var categoryMap: [UUID: Category] {
+        Dictionary(uniqueKeysWithValues: categories.map { ($0.id, $0) })
+    }
+
+    private var categoryBreakdown: [AnalyticsService.CategoryBreakdown] {
+        AnalyticsService.categoryBreakdown(transactions: viewModel.monthlyTransactions)
+    }
+
+    private var visibleCategoryBreakdown: [AnalyticsService.CategoryBreakdown] {
+        showAllCategories ? categoryBreakdown : Array(categoryBreakdown.prefix(5))
+    }
+
+    private var maxCategoryTotal: Double {
+        categoryBreakdown.first?.total ?? 0
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    MonthSwitcherView(
+                        month: viewModel.monthDate,
+                        previousAction: {
+                            viewModel.goToPreviousMonth()
+                            viewModel.reload(context: modelContext)
+                        },
+                        nextAction: {
+                            viewModel.goToNextMonth()
+                            viewModel.reload(context: modelContext)
+                        }
+                    )
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("This Month")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Text(MonniFormatters.currency.string(from: NSNumber(value: viewModel.monthTotal)) ?? "0")
+                            .font(.system(size: 42, weight: .bold, design: .rounded))
+                        Text(String(format: "%.1f%% vs previous month", viewModel.variation))
+                            .font(.subheadline)
+                            .foregroundStyle(viewModel.variation <= 0 ? .green : .orange)
+                    }
+
+                    if !categoryBreakdown.isEmpty {
+                        Text("Categories")
+                            .font(.headline)
+
+                        VStack(spacing: 10) {
+                            ForEach(visibleCategoryBreakdown) { item in
+                                categoryBarRow(for: item)
+                            }
+                        }
+
+                        if categoryBreakdown.count > 5 {
+                            Button(showAllCategories ? "See less" : "See more") {
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    showAllCategories.toggle()
+                                }
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    Text("Recent")
+                        .font(.headline)
+
+                    LazyVStack(spacing: 6) {
+                        ForEach(viewModel.recentTransactions) { tx in
+                            TransactionRowView(transaction: tx, category: categoryMap[tx.categoryId])
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    editingTransaction = tx
+                                }
+                                .swipeActions {
+                                    Button(role: .destructive) {
+                                        do {
+                                            try TransactionService.delete(tx, context: modelContext)
+                                            viewModel.reload(context: modelContext)
+                                        } catch {
+                                            print("Delete failed: \(error)")
+                                        }
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                }
+                        }
+                    }
+                }
+                .padding()
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    MonniPageTitleView(title: "Home", icon: "house.fill")
+                }
+                ToolbarItem(placement: .principal) {
+                    MonniTopLogoView()
+                }
+            }
+            .onAppear { viewModel.reload(context: modelContext) }
+            .fullScreenCover(item: $editingTransaction) { tx in
+                AddTransactionView(editingTransaction: tx) {
+                    viewModel.reload(context: modelContext)
+                }
+            }
+        }
+    }
+
+    private func categoryBarRow(for item: AnalyticsService.CategoryBreakdown) -> some View {
+        let barRatio = maxCategoryTotal > 0 ? (item.total / maxCategoryTotal) : 0
+        let percentOfMonth = viewModel.monthTotal > 0 ? (item.total / viewModel.monthTotal) * 100 : 0
+        let category = categoryMap[item.categoryId]
+        let amountText = MonniFormatters.currency.string(from: NSNumber(value: item.total)) ?? "0"
+
+        return ZStack(alignment: .leading) {
+            ZStack(alignment: .leading) {
+                Color.clear
+                    .frame(height: 44)
+
+                GeometryReader { proxy in
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.blue.opacity(0.6))
+                        .frame(width: max(14, proxy.size.width * barRatio), height: 44)
+                }
+            }
+            .frame(maxWidth: .infinity)
+
+            HStack(alignment: .center) {
+                Text(category?.name ?? "Unknown")
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .foregroundStyle(.black)
+
+                Spacer(minLength: 8)
+
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(amountText)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.black)
+                    Text("\(String(format: "%.1f", percentOfMonth))%")
+                        .font(.caption.italic())
+                        .foregroundStyle(.black.opacity(0.9))
+                }
+                .multilineTextAlignment(.trailing)
+            }
+            .padding(.horizontal, 10)
+        }
+    }
+}
