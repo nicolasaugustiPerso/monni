@@ -8,6 +8,7 @@ struct HomeView: View {
     @StateObject private var viewModel = HomeViewModel()
     @State private var editingTransaction: ExpenseTransaction?
     @State private var showAllCategories = false
+    @State private var selectedCategoryDetails: CategoryDetailsSelection?
 
     private var categoryMap: [UUID: Category] {
         Dictionary(uniqueKeysWithValues: categories.map { ($0.id, $0) })
@@ -74,6 +75,10 @@ struct HomeView: View {
                         VStack(spacing: 10) {
                             ForEach(visibleCategoryBreakdown) { item in
                                 categoryBarRow(for: item)
+                                    .contentShape(Rectangle())
+                                    .onTapGesture {
+                                        openCategoryDetails(for: item)
+                                    }
                             }
                         }
 
@@ -134,6 +139,13 @@ struct HomeView: View {
                 AddTransactionView(editingTransaction: tx) {
                     viewModel.reload(context: modelContext)
                 }
+            }
+            .sheet(item: $selectedCategoryDetails) { details in
+                CategoryTransactionsSheet(
+                    details: details,
+                    transactions: viewModel.monthlyTransactions.filter { $0.categoryId == details.categoryId },
+                    categoryMap: categoryMap
+                )
             }
         }
     }
@@ -207,6 +219,16 @@ struct HomeView: View {
             }
         }
     }
+
+    private func openCategoryDetails(for item: AnalyticsService.CategoryBreakdown) {
+        let category = categoryMap[item.categoryId]
+        selectedCategoryDetails = CategoryDetailsSelection(
+            categoryId: item.categoryId,
+            categoryName: category?.name ?? "Unknown",
+            categoryIcon: category?.icon ?? "questionmark",
+            categoryColor: category?.color ?? "#999999"
+        )
+    }
 }
 
 private struct RecentDaySection: Identifiable {
@@ -214,4 +236,84 @@ private struct RecentDaySection: Identifiable {
     let transactions: [ExpenseTransaction]
 
     var id: Date { day }
+}
+
+private struct CategoryDetailsSelection: Identifiable {
+    let categoryId: UUID
+    let categoryName: String
+    let categoryIcon: String
+    let categoryColor: String
+
+    var id: UUID { categoryId }
+}
+
+private struct CategoryTransactionsSheet: View {
+    let details: CategoryDetailsSelection
+    let transactions: [ExpenseTransaction]
+    let categoryMap: [UUID: Category]
+
+    private var sections: [RecentDaySection] {
+        let grouped = Dictionary(grouping: transactions) { tx in
+            Calendar.current.startOfDay(for: tx.date)
+        }
+
+        return grouped
+            .map { day, transactions in
+                RecentDaySection(
+                    day: day,
+                    transactions: transactions.sorted { $0.date > $1.date }
+                )
+            }
+            .sorted { $0.day > $1.day }
+    }
+
+    private var monthTotal: Double {
+        transactions.reduce(0) { $0 + $1.amount }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 8) {
+                        CategoryIconView(
+                            icon: details.categoryIcon,
+                            color: Color(hex: details.categoryColor),
+                            size: 15
+                        )
+                        Text(details.categoryName)
+                            .font(.headline)
+                        Spacer()
+                        Text(MonniFormatters.currency.string(from: NSNumber(value: monthTotal)) ?? "0")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .padding(.bottom, 2)
+
+                    if sections.isEmpty {
+                        Text("No transactions for this category this month.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        LazyVStack(spacing: 6) {
+                            ForEach(sections) { section in
+                                Text(MonniFormatters.shortDate.string(from: section.day))
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.top, 4)
+
+                                ForEach(section.transactions) { tx in
+                                    TransactionRowView(transaction: tx, category: categoryMap[tx.categoryId])
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding()
+            }
+            .navigationTitle("Category details")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .presentationDetents([.medium, .large])
+    }
 }
