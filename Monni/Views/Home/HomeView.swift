@@ -25,6 +25,21 @@ struct HomeView: View {
         categoryBreakdown.first?.total ?? 0
     }
 
+    private var recentSections: [RecentDaySection] {
+        let grouped = Dictionary(grouping: viewModel.recentTransactions) { tx in
+            Calendar.current.startOfDay(for: tx.date)
+        }
+
+        return grouped
+            .map { day, transactions in
+                RecentDaySection(
+                    day: day,
+                    transactions: transactions.sorted { $0.date > $1.date }
+                )
+            }
+            .sorted { $0.day > $1.day }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -77,24 +92,29 @@ struct HomeView: View {
                         .font(.headline)
 
                     LazyVStack(spacing: 6) {
-                        ForEach(viewModel.recentTransactions) { tx in
-                            TransactionRowView(transaction: tx, category: categoryMap[tx.categoryId])
-                                .contentShape(Rectangle())
-                                .onTapGesture {
-                                    editingTransaction = tx
-                                }
-                                .swipeActions {
-                                    Button(role: .destructive) {
-                                        do {
-                                            try TransactionService.delete(tx, context: modelContext)
-                                            viewModel.reload(context: modelContext)
-                                        } catch {
-                                            print("Delete failed: \(error)")
-                                        }
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
+                        ForEach(recentSections) { section in
+                            recentDayHeader(for: section)
+                                .padding(.top, 4)
+
+                            ForEach(section.transactions) { tx in
+                                TransactionRowView(transaction: tx, category: categoryMap[tx.categoryId])
+                                    .contentShape(Rectangle())
+                                    .onTapGesture {
+                                        editingTransaction = tx
                                     }
-                                }
+                                    .swipeActions {
+                                        Button(role: .destructive) {
+                                            do {
+                                                try TransactionService.delete(tx, context: modelContext)
+                                                viewModel.reload(context: modelContext)
+                                            } catch {
+                                                print("Delete failed: \(error)")
+                                            }
+                                        } label: {
+                                            Label("Delete", systemImage: "trash")
+                                        }
+                                    }
+                            }
                         }
                     }
                 }
@@ -158,4 +178,40 @@ struct HomeView: View {
             .padding(.horizontal, 10)
         }
     }
+
+    private func recentDayHeader(for section: RecentDaySection) -> some View {
+        let expenseTotal = section.transactions
+            .filter { $0.amount > 0 }
+            .reduce(0) { $0 + $1.amount }
+        let earningTotal = section.transactions
+            .filter { $0.amount < 0 }
+            .reduce(0) { $0 + abs($1.amount) }
+
+        return HStack(alignment: .center, spacing: 8) {
+            Text(MonniFormatters.shortDate.string(from: section.day))
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.secondary)
+
+            Spacer()
+
+            if expenseTotal > 0 {
+                Text("-\(MonniFormatters.currency.string(from: NSNumber(value: expenseTotal)) ?? "0")")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.red)
+            }
+
+            if earningTotal > 0 {
+                Text("+\(MonniFormatters.currency.string(from: NSNumber(value: earningTotal)) ?? "0")")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.green)
+            }
+        }
+    }
+}
+
+private struct RecentDaySection: Identifiable {
+    let day: Date
+    let transactions: [ExpenseTransaction]
+
+    var id: Date { day }
 }
