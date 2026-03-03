@@ -14,6 +14,9 @@ struct SettingsView: View {
 
     @State private var exportURL: URL?
     @State private var exportPresented = false
+    @State private var importPresented = false
+    @State private var importResultMessage = ""
+    @State private var showImportResult = false
 
     var body: some View {
         NavigationStack {
@@ -47,6 +50,10 @@ struct SettingsView: View {
                         exportPresented = exportURL != nil
                     }
 
+                    Button("Import CSV") {
+                        importPresented = true
+                    }
+
                     Button("Reset data", role: .destructive) {
                         resetAllData()
                     }
@@ -67,6 +74,26 @@ struct SettingsView: View {
                 contentType: .commaSeparatedText,
                 defaultFilename: "monni_export"
             ) { _ in }
+            .fileImporter(
+                isPresented: $importPresented,
+                allowedContentTypes: [.commaSeparatedText, .plainText],
+                allowsMultipleSelection: false
+            ) { result in
+                switch result {
+                case .success(let urls):
+                    guard let url = urls.first else { return }
+                    importResultMessage = importCSV(from: url)
+                    showImportResult = true
+                case .failure(let error):
+                    importResultMessage = "Import failed: \(error.localizedDescription)"
+                    showImportResult = true
+                }
+            }
+            .alert("CSV Import", isPresented: $showImportResult) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(importResultMessage)
+            }
         }
     }
 
@@ -97,6 +124,178 @@ struct SettingsView: View {
             print("CSV export error: \(error)")
             return nil
         }
+    }
+
+    private func importCSV(from url: URL) -> String {
+        let hasAccess = url.startAccessingSecurityScopedResource()
+        defer {
+            if hasAccess { url.stopAccessingSecurityScopedResource() }
+        }
+
+        let content: String
+        do {
+            content = try String(contentsOf: url, encoding: .utf8)
+        } catch {
+            return "Unable to read file."
+        }
+
+        var rows = content
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+
+        guard !rows.isEmpty else { return "CSV is empty." }
+
+        let delimiter = csvDelimiter(for: rows)
+        let header = parseCSVLine(rows[0], delimiter: delimiter).map { $0.lowercased() }
+        let hasHeader = header.contains("date") && header.contains("amount") && header.contains("category")
+        if hasHeader {
+            rows.removeFirst()
+        }
+
+        var imported = 0
+        var skipped = 0
+
+        var categoryByName: [String: Category] = [:]
+        for category in categories {
+            categoryByName[category.name.lowercased()] = category
+        }
+
+        for row in rows {
+            let columns = parseCSVLine(row, delimiter: delimiter)
+            let parsed = parseImportRow(columns: columns, hasHeader: hasHeader, header: header)
+
+            guard let date = parsed.date,
+                  let amount = parsed.amount,
+                  amount > 0,
+                  let categoryName = parsed.categoryName,
+                  !categoryName.isEmpty else {
+                skipped += 1
+                continue
+            }
+
+            let normalizedCategoryName = categoryName.trimmingCharacters(in: .whitespacesAndNewlines)
+            let key = normalizedCategoryName.lowercased()
+            let category: Category
+            if let existing = categoryByName[key] {
+                category = existing
+            } else {
+                let newCategory = Category(
+                    name: normalizedCategoryName,
+                    icon: "tag.fill",
+                    color: "#3A86FF"
+                )
+                modelContext.insert(newCategory)
+                categoryByName[key] = newCategory
+                category = newCategory
+            }
+
+            let tx = ExpenseTransaction(
+                amount: amount,
+                date: date,
+                categoryId: category.id,
+                note: parsed.note?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+            )
+            modelContext.insert(tx)
+            imported += 1
+        }
+
+        do {
+            try modelContext.save()
+            return "Imported \(imported) row(s). Skipped \(skipped)."
+        } catch {
+            return "Import failed while saving."
+        }
+    }
+
+    private func parseImportRow(
+        columns: [String],
+        hasHeader: Bool,
+        header: [String]
+    ) -> (date: Date?, amount: Double?, categoryName: String?, note: String?) {
+        if hasHeader {
+            let date = parseDate(valueForKey("date", in: columns, header: header))
+            let amount = parseAmount(valueForKey("amount", in: columns, header: header))
+            let category = valueForKey("category", in: columns, header: header)
+            let note = valueForKey("note", in: columns, header: header)
+            return (date, amount, category, note)
+        }
+
+        let date = parseDate(columns.count > 0 ? columns[0] : nil)
+        let amount = parseAmount(columns.count > 1 ? columns[1] : nil)
+        let category = columns.count > 2 ? columns[2] : nil
+        let note = columns.count > 3 ? columns[3] : nil
+        return (date, amount, category, note)
+    }
+
+    private func valueForKey(_ key: String, in columns: [String], header: [String]) -> String? {
+        guard let index = header.firstIndex(of: key), index < columns.count else { return nil }
+        return columns[index]
+    }
+
+    private func parseAmount(_ raw: String?) -> Double? {
+        guard let raw else { return nil }
+        let normalized = raw
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: ",", with: ".")
+        return Double(normalized)
+    }
+
+    private func parseDate(_ raw: String?) -> Date? {
+        guard let raw else { return nil }
+        let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let iso = ISO8601DateFormatter().date(from: value) { return iso }
+
+        let formats = ["yyyy-MM-dd", "dd/MM/yyyy", "MM/dd/yyyy", "yyyy-MM-dd HH:mm:ss", "dd-MM-yyyy"]
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        for format in formats {
+            formatter.dateFormat = format
+            if let date = formatter.date(from: value) { return date }
+        }
+        return nil
+    }
+
+    private func csvDelimiter(for rows: [String]) -> Character {
+        let sample = rows.prefix(5)
+        let commaCount = sample.reduce(0) { $0 + $1.filter { $0 == "," }.count }
+        let semicolonCount = sample.reduce(0) { $0 + $1.filter { $0 == ";" }.count }
+        return semicolonCount > commaCount ? ";" : ","
+    }
+
+    private func parseCSVLine(_ line: String, delimiter: Character) -> [String] {
+        var fields: [String] = []
+        var current = ""
+        var inQuotes = false
+        var index = line.startIndex
+
+        while index < line.endIndex {
+            let char = line[index]
+
+            if char == "\"" {
+                if inQuotes {
+                    let nextIndex = line.index(after: index)
+                    if nextIndex < line.endIndex && line[nextIndex] == "\"" {
+                        current.append("\"")
+                        index = nextIndex
+                    } else {
+                        inQuotes = false
+                    }
+                } else {
+                    inQuotes = true
+                }
+            } else if char == delimiter && !inQuotes {
+                fields.append(current)
+                current = ""
+            } else {
+                current.append(char)
+            }
+
+            index = line.index(after: index)
+        }
+
+        fields.append(current)
+        return fields.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
     }
 }
 
