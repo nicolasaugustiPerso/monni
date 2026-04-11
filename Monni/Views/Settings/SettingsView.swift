@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
+import UIKit
 
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
@@ -9,61 +10,107 @@ struct SettingsView: View {
 
     @AppStorage("faceIDEnabled") private var faceIDEnabled = false
     @AppStorage("hapticsEnabled") private var hapticsEnabled = true
+    @AppStorage("insightsForecastLookbackWeeks") private var insightsForecastLookbackWeeks = 4
     @AppStorage("categoryBudgetsGlobalJSON") private var categoryBudgetsGlobalJSON = "{}"
     @AppStorage("categoryBudgetsMonthlyJSON") private var categoryBudgetsMonthlyJSON = "{}"
 
     @State private var exportURL: URL?
     @State private var exportPresented = false
+    @State private var shareURL: URL?
+    @State private var sharePresented = false
     @State private var importPresented = false
     @State private var importResultMessage = ""
     @State private var showImportResult = false
+    @State private var exportErrorMessage = ""
+    @State private var showExportError = false
+    @State private var showSeedAlert = false
+    @State private var seedMessage = ""
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Preferences") {
-                    Toggle("Face ID", isOn: $faceIDEnabled)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Settings")
+                    .font(.title.weight(.bold))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+
+                Form {
+                    Section("Preferences") {
+                        Toggle("Face ID", isOn: $faceIDEnabled)
                     Toggle("Haptics", isOn: $hapticsEnabled)
 
                     Text("Haptics = small vibration feedback on key actions (save/delete).")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+
+                    Stepper(
+                        "Forecast lookback weeks: \(insightsForecastLookbackWeeks)",
+                        value: $insightsForecastLookbackWeeks,
+                        in: 1...12
+                    )
                 }
 
-                Section("Categories") {
-                    NavigationLink {
-                        HandleCategoriesView()
-                    } label: {
-                        Label("Handle categories", systemImage: "square.grid.2x2")
+                    Section("Categories") {
+                        NavigationLink {
+                            HandleCategoriesView()
+                        } label: {
+                            Label("Handle categories", systemImage: "square.grid.2x2")
+                        }
+
+                        Button("Repair default categories") {
+                            do {
+                                try SeedService.ensureDefaultCategories(context: modelContext)
+                                seedMessage = "Default categories created (or already present)."
+                            } catch {
+                                seedMessage = "Unable to create default categories."
+                            }
+                            showSeedAlert = true
+                        }
+
+                        NavigationLink {
+                            CategoryBudgetsView()
+                        } label: {
+                            Label("Set budget per category", systemImage: "target")
+                        }
                     }
 
-                    NavigationLink {
-                        CategoryBudgetsView()
-                    } label: {
-                        Label("Set budget per category", systemImage: "target")
-                    }
-                }
-
-                Section("Data") {
-                    Button("Export CSV") {
-                        exportURL = exportCSV()
-                        exportPresented = exportURL != nil
+                    Section("Recurring") {
+                        NavigationLink {
+                            HandleRecurringView()
+                        } label: {
+                            Label("Handle recurring", systemImage: "arrow.triangle.2.circlepath")
+                        }
                     }
 
-                    Button("Import CSV") {
-                        importPresented = true
-                    }
+                    Section("Data") {
+                        Button("Export CSV") {
+                            exportURL = exportCSV()
+                            exportPresented = exportURL != nil
+                        }
 
-                    Button("Reset data", role: .destructive) {
-                        resetAllData()
+                        Button("Share CSV") {
+                            guard let url = exportCSV() else {
+                                exportErrorMessage = "Unable to generate CSV."
+                                showExportError = true
+                                return
+                            }
+                            shareURL = url
+                            sharePresented = true
+                        }
+
+                        Button("Import CSV") {
+                            importPresented = true
+                        }
+
+                        Button("Reset data", role: .destructive) {
+                            resetAllData()
+                        }
                     }
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    MonniPageTitleView(title: "Settings", icon: "gearshape.fill")
-                }
                 ToolbarItem(placement: .principal) {
                     MonniTopLogoView()
                 }
@@ -74,6 +121,11 @@ struct SettingsView: View {
                 contentType: .commaSeparatedText,
                 defaultFilename: "monni_export"
             ) { _ in }
+            .sheet(isPresented: $sharePresented) {
+                if let url = shareURL {
+                    ActivityViewController(activityItems: [url])
+                }
+            }
             .fileImporter(
                 isPresented: $importPresented,
                 allowedContentTypes: [.commaSeparatedText, .plainText],
@@ -93,6 +145,16 @@ struct SettingsView: View {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(importResultMessage)
+            }
+            .alert("CSV Export", isPresented: $showExportError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(exportErrorMessage)
+            }
+            .alert("Categories", isPresented: $showSeedAlert) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(seedMessage)
             }
         }
     }
@@ -183,7 +245,7 @@ struct SettingsView: View {
                 let newCategory = Category(
                     name: normalizedCategoryName,
                     icon: "tag.fill",
-                    color: "#3A86FF"
+                    color: "#555555"
                 )
                 modelContext.insert(newCategory)
                 categoryByName[key] = newCategory
@@ -308,7 +370,9 @@ private struct HandleCategoriesView: View {
     @State private var showIconPicker = false
     @State private var newCategoryName = ""
     @State private var newCategoryIcon = "tag.fill"
-    @State private var newCategoryColor = "#3A86FF"
+    @State private var newCategoryColor = "#555555"
+    @State private var showError = false
+    @State private var errorMessage = ""
 
     var body: some View {
         List {
@@ -396,6 +460,14 @@ private struct HandleCategoriesView: View {
         .sheet(isPresented: $showIconPicker) {
             IconPickerSheet(selectedIcon: $newCategoryIcon)
         }
+        .onAppear {
+            try? SeedService.ensureDefaultCategories(context: modelContext)
+        }
+        .alert("Category", isPresented: $showError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage)
+        }
     }
 
     private func addCategory() {
@@ -408,14 +480,20 @@ private struct HandleCategoriesView: View {
         let category = Category(
             name: trimmedName,
             icon: icon.isEmpty ? "tag.fill" : icon,
-            color: color.isEmpty ? "#3A86FF" : color
+            color: color.isEmpty ? "#555555" : color
         )
         modelContext.insert(category)
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            errorMessage = "Unable to save category."
+            showError = true
+            return
+        }
 
         newCategoryName = ""
         newCategoryIcon = "tag.fill"
-        newCategoryColor = "#3A86FF"
+        newCategoryColor = "#555555"
         showAddCategoryForm = false
     }
 }
@@ -477,7 +555,7 @@ private extension Color {
         var blue: CGFloat = 0
         var alpha: CGFloat = 0
         guard uiColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else {
-            return "#3A86FF"
+            return "#555555"
         }
         return String(
             format: "#%02lX%02lX%02lX",
@@ -486,12 +564,12 @@ private extension Color {
             lroundf(Float(blue * 255))
         )
         #else
-        return "#3A86FF"
+        return "#555555"
         #endif
     }
 }
 
-private struct CategoryBudgetsView: View {
+struct CategoryBudgetsView: View {
     enum BudgetScope: String, CaseIterable, Identifiable {
         case allMonths = "All months"
         case thisMonth = "This month"
@@ -505,6 +583,7 @@ private struct CategoryBudgetsView: View {
 
     @State private var budgetScope: BudgetScope = .allMonths
     @State private var budgetDrafts: [UUID: String] = [:]
+    @State private var monthDate: Date = Date().startOfMonth
 
     var body: some View {
         List {
@@ -515,6 +594,22 @@ private struct CategoryBudgetsView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+            }
+
+            if budgetScope == .thisMonth {
+                Section {
+                    MonthSwitcherView(
+                        month: monthDate,
+                        previousAction: {
+                            monthDate = Calendar.current.date(byAdding: .month, value: -1, to: monthDate) ?? monthDate
+                            reloadBudgetDrafts()
+                        },
+                        nextAction: {
+                            monthDate = Calendar.current.date(byAdding: .month, value: 1, to: monthDate) ?? monthDate
+                            reloadBudgetDrafts()
+                        }
+                    )
+                }
             }
 
             Section {
@@ -529,23 +624,15 @@ private struct CategoryBudgetsView: View {
                             "0",
                             text: Binding(
                                 get: { budgetDrafts[category.id] ?? "" },
-                                set: { budgetDrafts[category.id] = $0 }
+                                set: { budgetDrafts[category.id] = sanitizedBudgetText($0) }
                             )
                         )
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 88)
-                        .onSubmit {
-                            saveBudget(for: category.id)
+                        .onChange(of: budgetDrafts[category.id] ?? "") { _, newValue in
+                            saveBudget(raw: newValue, for: category.id)
                         }
-
-                        Button {
-                            saveBudget(for: category.id)
-                        } label: {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(.blue)
-                        }
-                        .buttonStyle(.plain)
                     }
                 }
             } footer: {
@@ -561,11 +648,11 @@ private struct CategoryBudgetsView: View {
     private var currentMonthKey: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM"
-        return formatter.string(from: Date())
+        return formatter.string(from: monthDate)
     }
 
     private var currentMonthLabel: String {
-        MonniFormatters.monthYear.string(from: Date())
+        MonniFormatters.monthYear.string(from: monthDate)
     }
 
     private func reloadBudgetDrafts() {
@@ -586,18 +673,25 @@ private struct CategoryBudgetsView: View {
         budgetDrafts = drafts
     }
 
-    private func saveBudget(for categoryId: UUID) {
-        let raw = (budgetDrafts[categoryId] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-
+    private func saveBudget(raw: String, for categoryId: UUID) {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if budgetScope == .allMonths {
             var map = decodeBudgetMap(categoryBudgetsGlobalJSON)
-            upsertBudget(raw: raw, key: categoryId.uuidString, map: &map)
+            upsertBudget(raw: trimmed, key: categoryId.uuidString, map: &map)
             categoryBudgetsGlobalJSON = encodeBudgetMap(map)
         } else {
             var map = decodeBudgetMap(categoryBudgetsMonthlyJSON)
-            upsertBudget(raw: raw, key: "\(currentMonthKey)|\(categoryId.uuidString)", map: &map)
+            upsertBudget(raw: trimmed, key: "\(currentMonthKey)|\(categoryId.uuidString)", map: &map)
             categoryBudgetsMonthlyJSON = encodeBudgetMap(map)
         }
+    }
+
+    private func sanitizedBudgetText(_ raw: String) -> String {
+        let allowed = raw.filter { $0.isNumber || $0 == "." || $0 == "," }
+        let normalized = allowed.replacingOccurrences(of: ",", with: ".")
+        let parts = normalized.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count > 1 else { return normalized }
+        return parts.prefix(2).joined(separator: ".")
     }
 
     private func upsertBudget(raw: String, key: String, map: inout [String: Double]) {
@@ -632,6 +726,122 @@ private struct CategoryBudgetsView: View {
     }
 }
 
+private struct HandleRecurringView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \RecurringTransaction.startDate, order: .reverse) private var recurringItems: [RecurringTransaction]
+    @Query(sort: \Category.name) private var categories: [Category]
+
+    var body: some View {
+        List {
+            if recurringItems.isEmpty {
+                Text("No recurring expenses yet.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(recurringItems) { recurring in
+                    NavigationLink {
+                        RecurringEditorView(recurring: recurring, categories: categories)
+                    } label: {
+                        RecurringRow(recurring: recurring, category: category(for: recurring.categoryId))
+                    }
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            modelContext.delete(recurring)
+                            try? modelContext.save()
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Handle recurring")
+    }
+
+    private func category(for id: UUID) -> Category? {
+        categories.first { $0.id == id }
+    }
+}
+
+private struct RecurringRow: View {
+    let recurring: RecurringTransaction
+    let category: Category?
+
+    var body: some View {
+        HStack(spacing: 10) {
+            CategoryIconView(
+                icon: category?.icon ?? "tag.fill",
+                color: Color(hex: category?.color ?? "#555555"),
+                size: 14
+            )
+            VStack(alignment: .leading, spacing: 2) {
+                Text(category?.name ?? "Category")
+                    .font(.subheadline.weight(.semibold))
+                Text("\(recurring.frequency == .weekly ? "Weekly" : "Monthly") · \(MonniFormatters.shortDate.string(from: recurring.startDate))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(MonniFormatters.currency.string(from: NSNumber(value: recurring.amount)) ?? "0")
+                .font(.subheadline.weight(.semibold))
+        }
+    }
+}
+
+private struct RecurringEditorView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    @Bindable var recurring: RecurringTransaction
+    let categories: [Category]
+
+    var body: some View {
+        Form {
+            Section("Details") {
+                TextField("Amount", value: $recurring.amount, format: .number)
+                    .keyboardType(.decimalPad)
+
+                Picker("Category", selection: $recurring.categoryId) {
+                    ForEach(categories) { category in
+                        Text(category.name).tag(category.id)
+                    }
+                }
+
+                Picker("Frequency", selection: Binding(
+                    get: { recurring.frequency },
+                    set: { recurring.frequency = $0 }
+                )) {
+                    ForEach(RecurrenceFrequency.allCases) { frequency in
+                        Text(frequency == .weekly ? "Weekly" : "Monthly").tag(frequency)
+                    }
+                }
+
+                DatePicker("Start date", selection: $recurring.startDate, displayedComponents: .date)
+            }
+
+            Section {
+                Button(role: .destructive) {
+                    modelContext.delete(recurring)
+                    try? modelContext.save()
+                    dismiss()
+                } label: {
+                    Text("Delete recurring")
+                }
+            }
+        }
+        .navigationTitle("Edit recurring")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Save") {
+                    try? modelContext.save()
+                    dismiss()
+                }
+                .fontWeight(.semibold)
+            }
+        }
+    }
+}
+
 struct CSVDocument: FileDocument {
     static var readableContentTypes: [UTType] { [.commaSeparatedText] }
 
@@ -648,4 +858,14 @@ struct CSVDocument: FileDocument {
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: data)
     }
+}
+
+private struct ActivityViewController: UIViewControllerRepresentable {
+    let activityItems: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }

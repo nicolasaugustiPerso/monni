@@ -7,13 +7,15 @@ enum TransactionService {
         date: Date,
         categoryId: UUID,
         note: String?,
+        isRecurring: Bool = false,
         context: ModelContext
     ) throws {
         let transaction = ExpenseTransaction(
             amount: amount,
             date: date,
             categoryId: categoryId,
-            note: note?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+            note: note?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty,
+            isRecurring: isRecurring
         )
         context.insert(transaction)
         try context.save()

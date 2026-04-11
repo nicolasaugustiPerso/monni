@@ -8,6 +8,7 @@ struct HomeView: View {
     @StateObject private var viewModel = HomeViewModel()
     @State private var editingTransaction: ExpenseTransaction?
     @State private var showAllCategories = false
+    @State private var showAllRecent = false
     @State private var selectedCategoryDetails: CategoryDetailsSelection?
 
     private var categoryMap: [UUID: Category] {
@@ -26,8 +27,12 @@ struct HomeView: View {
         categoryBreakdown.first?.total ?? 0
     }
 
+    private var visibleRecentTransactions: [ExpenseTransaction] {
+        showAllRecent ? viewModel.recentTransactions : Array(viewModel.recentTransactions.prefix(10))
+    }
+
     private var recentSections: [RecentDaySection] {
-        let grouped = Dictionary(grouping: viewModel.recentTransactions) { tx in
+        let grouped = Dictionary(grouping: visibleRecentTransactions) { tx in
             Calendar.current.startOfDay(for: tx.date)
         }
 
@@ -45,6 +50,10 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    Text("Home")
+                        .font(.title.weight(.bold))
+                        .foregroundStyle(.black)
+
                     MonthSwitcherView(
                         month: viewModel.monthDate,
                         previousAction: {
@@ -122,19 +131,30 @@ struct HomeView: View {
                             }
                         }
                     }
+
+                    if viewModel.recentTransactions.count > 10 {
+                        Button(showAllRecent ? "See less" : "See more") {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                showAllRecent.toggle()
+                            }
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
                 .padding()
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    MonniPageTitleView(title: "Home", icon: "house.fill")
-                }
                 ToolbarItem(placement: .principal) {
                     MonniTopLogoView()
                 }
             }
             .onAppear { viewModel.reload(context: modelContext) }
+            .onReceive(NotificationCenter.default.publisher(for: .transactionsDidChange)) { _ in
+                viewModel.reload(context: modelContext)
+            }
             .fullScreenCover(item: $editingTransaction) { tx in
                 AddTransactionView(editingTransaction: tx) {
                     viewModel.reload(context: modelContext)
@@ -163,7 +183,7 @@ struct HomeView: View {
 
                 GeometryReader { proxy in
                     RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.blue.opacity(0.6))
+                        .fill(SecondaryColor.opacity(0.6))
                         .frame(width: max(14, proxy.size.width * barRatio), height: 44)
                 }
             }
@@ -252,6 +272,8 @@ private struct CategoryTransactionsSheet: View {
     let transactions: [ExpenseTransaction]
     let categoryMap: [UUID: Category]
 
+    @State private var editingTransaction: ExpenseTransaction?
+
     private var sections: [RecentDaySection] {
         let grouped = Dictionary(grouping: transactions) { tx in
             Calendar.current.startOfDay(for: tx.date)
@@ -304,6 +326,10 @@ private struct CategoryTransactionsSheet: View {
 
                                 ForEach(section.transactions) { tx in
                                     TransactionRowView(transaction: tx, category: categoryMap[tx.categoryId])
+                                        .contentShape(Rectangle())
+                                        .onTapGesture {
+                                            editingTransaction = tx
+                                        }
                                 }
                             }
                         }
@@ -313,6 +339,9 @@ private struct CategoryTransactionsSheet: View {
             }
             .navigationTitle("Category details")
             .navigationBarTitleDisplayMode(.inline)
+        }
+        .fullScreenCover(item: $editingTransaction) { tx in
+            AddTransactionView(editingTransaction: tx) { }
         }
         .presentationDetents([.medium, .large])
     }

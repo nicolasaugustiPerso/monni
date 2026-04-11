@@ -1,7 +1,8 @@
 import SwiftUI
 import UIKit
 
-let monniForestGreen = Color(red: 34 / 255, green: 139 / 255, blue: 34 / 255)
+let PrimaryColor = Color(red: 223 / 255, green: 187 / 255, blue: 0)
+let SecondaryColor = Color(uiColor: .darkGray)
 
 struct MonniTopLogoView: View {
     var body: some View {
@@ -14,7 +15,7 @@ struct MonniTopLogoView: View {
             } else {
                 Image(systemName: "leaf.fill")
                     .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(monniForestGreen)
+                    .foregroundStyle(PrimaryColor)
             }
         }
         .accessibilityLabel("Monni")
@@ -23,15 +24,10 @@ struct MonniTopLogoView: View {
 
 struct MonniPageTitleView: View {
     let title: String
-    let icon: String
 
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon)
-            Text(title)
-        }
-        .font(.headline.weight(.semibold))
-        .foregroundStyle(monniForestGreen)
-        .fixedSize(horizontal: true, vertical: false)
+        Text(title)
+            .font(.title2.weight(.bold))
+            .foregroundStyle(.black)
     }
 }

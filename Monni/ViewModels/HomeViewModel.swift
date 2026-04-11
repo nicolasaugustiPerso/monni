@@ -16,7 +16,7 @@ final class HomeViewModel: ObservableObject {
 
             monthlyTransactions = try TransactionService.fetch(in: currentInterval, context: context)
             previousMonthlyTransactions = try TransactionService.fetch(in: previousInterval, context: context)
-            recentTransactions = Array(monthlyTransactions.prefix(10))
+            recentTransactions = monthlyTransactions
         } catch {
             print("HomeViewModel reload error: \(error)")
         }

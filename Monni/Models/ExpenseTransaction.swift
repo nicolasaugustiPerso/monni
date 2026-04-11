@@ -8,18 +8,21 @@ final class ExpenseTransaction {
     var date: Date
     var categoryId: UUID
     var note: String?
+    var isRecurring: Bool?
 
     init(
         id: UUID = UUID(),
         amount: Double,
         date: Date,
         categoryId: UUID,
-        note: String? = nil
+        note: String? = nil,
+        isRecurring: Bool? = nil
     ) {
         self.id = id
         self.amount = amount
         self.date = date
         self.categoryId = categoryId
         self.note = note
+        self.isRecurring = isRecurring
     }
 }

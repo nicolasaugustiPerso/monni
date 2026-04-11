@@ -11,6 +11,11 @@ final class AddTransactionViewModel: ObservableObject {
     @Published var recurringEnabled: Bool = false
     @Published var recurringFrequency: RecurrenceFrequency = .monthly
 
+    enum ValidationError: Error {
+        case invalidAmount
+        case missingCategory
+    }
+
     func prefill(with transaction: ExpenseTransaction) {
         amountText = String(format: "%.2f", transaction.amount)
         selectedDate = transaction.date
@@ -19,9 +24,11 @@ final class AddTransactionViewModel: ObservableObject {
     }
 
     func save(editing transaction: ExpenseTransaction?, context: ModelContext) throws {
-        guard let amount = Double(amountText.replacingOccurrences(of: ",", with: ".")), amount > 0,
-              let categoryId = selectedCategoryId else {
-            return
+        guard let amount = Double(amountText.replacingOccurrences(of: ",", with: ".")), amount > 0 else {
+            throw ValidationError.invalidAmount
+        }
+        guard let categoryId = selectedCategoryId else {
+            throw ValidationError.missingCategory
         }
 
         if let transaction {
@@ -39,6 +46,7 @@ final class AddTransactionViewModel: ObservableObject {
                 date: selectedDate,
                 categoryId: categoryId,
                 note: note,
+                isRecurring: recurringEnabled,
                 context: context
             )
         }

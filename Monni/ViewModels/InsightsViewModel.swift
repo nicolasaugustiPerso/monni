@@ -5,7 +5,9 @@ import SwiftData
 final class InsightsViewModel: ObservableObject {
     enum Scope: String, CaseIterable, Identifiable {
         case monthly
+        case weekly
         case annual
+        case comparison
 
         var id: String { rawValue }
         var title: String { rawValue.capitalized }

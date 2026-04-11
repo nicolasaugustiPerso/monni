@@ -3,7 +3,13 @@ import SwiftData
 
 enum SeedService {
     static func ensureDefaultCategories(context: ModelContext) throws {
-        let existing = try context.fetch(FetchDescriptor<Category>())
+        let existing: [Category]
+        do {
+            existing = try context.fetch(FetchDescriptor<Category>())
+        } catch {
+            print("SeedService fetch error: \(error)")
+            existing = []
+        }
         guard existing.isEmpty else { return }
 
         let defaults: [Category] = [
@@ -16,6 +22,10 @@ enum SeedService {
         ]
 
         defaults.forEach { context.insert($0) }
-        try context.save()
+        do {
+            try context.save()
+        } catch {
+            print("SeedService save error: \(error)")
+        }
     }
 }
